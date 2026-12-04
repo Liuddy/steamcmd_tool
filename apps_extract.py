@@ -172,15 +172,20 @@ class App:
 def make_app_list():
     apps = []
     saved_apps = {}
-    with open(LICENSES_FILE_PATH, encoding='utf-16') as f:
-        app_price = None
-        for line in f:
-            # The state line always precede the appID line in licenses file
-            if re.search(r'\bState\b\s*:', line):
-                app_price = find_app_price(line)
-                continue
-            if re.search(r'\bApps\b\s*:', line):
-                find_app_id(line, app_price, saved_apps, apps)
+    app_price = None
+    try:
+        with open(LICENSES_FILE_PATH, encoding='utf-8') as f:
+            content = f.read()
+    except UnicodeDecodeError:
+        with open(LICENSES_FILE_PATH, encoding='utf-16') as f:
+            content = f.read()
+    for line in content.splitlines():
+        # The state line always precede the appID line in licenses file
+        if re.search(r'\bState\b\s*:', line):
+            app_price = find_app_price(line)
+            continue
+        if re.search(r'\bApps\b\s*:', line):
+            find_app_id(line, app_price, saved_apps, apps)
     print(f'\033[92m\n[INFO] licenses.txt read: {len(apps)} apps found.\033[0m')
     return apps
 
